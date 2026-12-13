@@ -68,6 +68,7 @@ const els = {
   serverTokenInput: document.getElementById('serverTokenInput'),
   googleFields: document.getElementById('googleFields'),
   googleKeyInput: document.getElementById('googleKeyInput'),
+  btnPasteGoogleKey: document.getElementById('btnPasteGoogleKey'),
   googleModelSelect: document.getElementById('googleModelSelect'),
   googleVisionToggle: document.getElementById('googleVisionToggle'),
   settingsTestStatus: document.getElementById('settingsTestStatus'),
@@ -506,6 +507,20 @@ function wireEvents() {
   els.btnAiSettings.addEventListener('click', openSettingsDialog);
   els.closeSettingsBtn.addEventListener('click', () => els.settingsDialog.close());
   els.aiModeSelect.addEventListener('change', syncModalModeFields);
+  els.btnPasteGoogleKey.addEventListener('click', async () => {
+    try {
+      const clip = await navigator.clipboard.readText();
+      if (!clip || !clip.trim()) {
+        showToast('Schowek jest pusty.');
+        return;
+      }
+      els.googleKeyInput.value = clip.trim();
+      els.settingsTestStatus.textContent = 'Wklejono ze schowka.';
+    } catch {
+      els.googleKeyInput.focus();
+      showToast('Przytrzymaj palcem pole i wybierz Wklej.');
+    }
+  });
 
   els.btnTestConnection.addEventListener('click', async () => {
     els.settingsTestStatus.textContent = 'Sprawdzanie połączenia…';

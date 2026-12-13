@@ -347,6 +347,24 @@ input[type="range"] {
   gap: 10px;
 }
 
+.input-actions {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.input-actions input {
+  flex: 1;
+  min-width: 0;
+}
+
+.btn-compact {
+  width: auto;
+  min-height: 46px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+
 @media (max-width: 440px) {
   .row-2 {
     grid-template-columns: 1fr;

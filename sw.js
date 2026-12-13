@@ -1,4 +1,4 @@
-const CACHE_NAME = 'audio-zadania-v2';
+const CACHE_NAME = 'audio-zadania-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -55,7 +55,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-store' })
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();

@@ -158,7 +158,10 @@
       <div id="googleFields" class="stack">
         <div class="field-group">
           <label for="googleKeyInput">Klucz Google AI Studio (zapisywany tylko w tym telefonie)</label>
-          <input id="googleKeyInput" type="password" placeholder="AIza...">
+          <div class="input-actions">
+            <input id="googleKeyInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="AIza...">
+            <button id="btnPasteGoogleKey" class="btn btn-secondary btn-compact" type="button">Wklej</button>
+          </div>
         </div>
         <div class="field-group">
           <label for="googleModelSelect">Model Gemini</label>
