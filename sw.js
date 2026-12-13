@@ -1,4 +1,4 @@
-const CACHE_NAME = 'audio-zadania-v3';
+const CACHE_NAME = 'audio-zadania-v4';
 const CORE_ASSETS = [
   './',
   './index.html',

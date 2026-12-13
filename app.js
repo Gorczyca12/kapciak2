@@ -213,7 +213,7 @@ function renderConnectionSummary() {
   if (settings.aiMode === 'google') {
     els.connectionSummary.textContent = settings.googleKey
       ? `Tryb: bezpośrednio Google AI (${settings.googleModel}).`
-      : 'Tryb: Google AI (Gemini) — brak zapisanego klucza AIza...';
+      : 'Tryb: Google AI (Gemini) — brak zapisanego klucza (AIza... lub AQ....).';
   } else {
     els.connectionSummary.textContent = settings.serverUrl && settings.serverToken
       ? `Tryb: serwer AudioZadania (${settings.serverUrl}).`
@@ -287,7 +287,7 @@ function syncModalModeFields() {
 
 function canUseAi() {
   if (settings.aiMode === 'google') {
-    return Boolean(settings.googleKey && settings.googleKey.startsWith('AIza'));
+    return Boolean(settings.googleKey && (settings.googleKey.startsWith('AIza') || settings.googleKey.startsWith('AQ.')));
   }
   return Boolean(settings.serverUrl && settings.serverToken);
 }
@@ -526,7 +526,7 @@ function wireEvents() {
     els.settingsTestStatus.textContent = 'Sprawdzanie połączenia…';
     try {
       if (els.aiModeSelect.value === 'google') {
-        await testGoogleAIConnection({ apiKey: els.googleKeyInput.value });
+        await testGoogleAIConnection({ apiKey: els.googleKeyInput.value, model: els.googleModelSelect.value });
         els.settingsTestStatus.textContent = 'Klucz Google AI API działa poprawnie.';
       } else {
         await testServerConnection({

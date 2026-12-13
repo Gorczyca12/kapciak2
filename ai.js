@@ -64,10 +64,19 @@ export function validateHttpsUrl(rawUrl) {
 
 export function validateGoogleApiKey(rawKey) {
   const key = String(rawKey || '').trim();
-  if (!key.startsWith('AIza') || key.length < 25 || /\s/.test(key)) {
-    throw new Error('Wklej poprawny klucz Google AI Studio zaczynający się od AIza...');
+  const validPrefix = key.startsWith('AIza') || key.startsWith('AQ.');
+  if (!validPrefix || key.length < 20 || /\s/.test(key)) {
+    throw new Error('Wklej poprawny klucz Google AI zaczynający się od AIza... lub AQ....');
   }
   return key;
+}
+
+function getGoogleEndpoint(key, model) {
+  const safeModel = encodeURIComponent(model);
+  if (key.startsWith('AQ.')) {
+    return `https://aiplatform.googleapis.com/v1/publishers/google/models/${safeModel}:generateContent`;
+  }
+  return `https://generativelanguage.googleapis.com/v1beta/models/${safeModel}:generateContent`;
 }
 
 export async function testServerConnection({ url, token, signal }) {
@@ -106,8 +115,27 @@ export async function requestServerAnswers({ url, token, text, signal }) {
   return normalizeTasks(payload);
 }
 
-export async function testGoogleAIConnection({ apiKey, signal }) {
+export async function testGoogleAIConnection({ apiKey, model = 'gemini-2.5-flash', signal }) {
   const key = validateGoogleApiKey(apiKey);
+  if (key.startsWith('AQ.')) {
+    const res = await fetch(getGoogleEndpoint(key, model), {
+      method: 'POST',
+      signal,
+      headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: 'Odpowiedz jednym słowem: OK' }] }],
+        generationConfig: { maxOutputTokens: 16 }
+      })
+    });
+    if (!res.ok) {
+      if (res.status === 400 || res.status === 401 || res.status === 403) {
+        throw new Error('Niepoprawny klucz Google AI (AQ.) lub brak uprawnień.');
+      }
+      throw new Error(`Google AI API zwróciło błąd ${res.status}.`);
+    }
+    return true;
+  }
+
   const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
     method: 'GET',
     signal,
@@ -144,7 +172,7 @@ export async function requestGoogleAIAnswers({ apiKey, model = 'gemini-2.5-flash
       ]
     : [{ text: String(text || '') }];
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const endpoint = getGoogleEndpoint(key, model);
   const res = await fetch(endpoint, {
     method: 'POST',
     signal,
